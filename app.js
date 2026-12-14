@@ -23,8 +23,11 @@ for(const k of fields)if(k in saved)$(k).value=saved[k]
 document.addEventListener('input',refresh)
 refresh()
 async function api(path,data){
-  const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-SVA':'1'},body:JSON.stringify(data)})
+  const credentials=Vault.current()
+  if(!credentials)throw Error('请先解锁 API 设置')
+  const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-SVA':'1'},redirect:'error',body:JSON.stringify({...data,credentials})})
   const result=await r.json()
+  if(credentials!==Vault.current())throw Error('配置已变更，请核对云端任务')
   if(!r.ok)throw Error(result.error||'请求失败')
   return result
 }
@@ -61,12 +64,12 @@ async function check(){
   }catch(e){$('status').textContent=e.message}
 }
 $('query').onclick=check
-fetch('/config').then(r=>r.json()).then(c=>{
+function configure(c){
   $('mode').textContent=c.text?'通义千问 · 在线配置':'模板试稿 · 免费'
   $('plan').disabled=false
   $('hint').textContent=c.text?'生成文案将使用百炼额度。':'当前使用内置模板，不调用 AI。'
-  $('info').textContent=c.video?'视频按 0.30 元/秒估算，文案另计，以实际账单为准。':'请在 SiteGround 配置 '+[!c.text&&'SVA_PASSWORD（至少16位）与 DASHSCOPE_API_KEY',!c.workspace&&'WORKSPACE_ID',!c.enabled&&'WAN_ENABLED=true'].filter(Boolean).join('、')
-  $('render').disabled=$('query').disabled=!c.video
+  $('info').textContent=c.video?'视频按 0.30 元/秒估算，文案另计，以实际账单为准。':'打开右上角「API 设置」，解锁并启用视频生成。'
+  $('render').disabled=!c.video; $('query').disabled=!c.text
   $('plan').onclick=async()=>{
     const {idea,audience}=draft(),duration=Number($('duration').value)
     if(!idea||!audience)return $('hint').textContent='请填写想法和受众'
@@ -87,6 +90,11 @@ fetch('/config').then(r=>r.json()).then(c=>{
       const {id}=await api('render',{title,script,duration,confirm:true})
       $('task').value=id;refresh();check()
     }catch(e){$('status').textContent=e.message+' 请先核对云端任务。'}
-    finally{$('render').disabled=false}
+    finally{$('render').disabled=!Vault.current()?.video}
   }
-}).catch(()=> $('mode').textContent='服务连接失败，请刷新')
+}
+Vault.init(credentials=>{
+  clearResult()
+  configure({text:!!credentials,video:credentials?.video})
+  if(!credentials&&Vault.saved())$('mode').textContent='API 已锁定'
+})

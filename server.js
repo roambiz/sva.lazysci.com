@@ -1,15 +1,15 @@
 const http=require('node:http')
 const fs=require('node:fs')
 const crypto=require('node:crypto')
-const cloud=require('./aliyun')
+const createCloud=require('./aliyun')
 const jobs=new Map()
 const password=process.env.SVA_PASSWORD
 const hash=x=>crypto.createHash('sha256').update(x).digest()
-const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/style.css':['style.css','text/css']}
+const assets={'/vault.js':['vault.js','text/javascript'],'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/style.css':['style.css','text/css']}
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store')
   res.setHeader('X-Robots-Tag','noindex')
-  res.setHeader('Content-Security-Policy',"default-src 'self'; media-src https:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; media-src https:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
   function send(status,data){
     res.writeHead(status,{'Content-Type':'application/json'})
     res.end(JSON.stringify(data))
@@ -25,7 +25,7 @@ const server=http.createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':type+'; charset=utf-8'})
     return res.end(fs.readFileSync(__dirname+'/'+file))
   }
-  if(path==='/config') return send(200,cloud.config)
+  if(path==='/config') return send(200,{storage:'browser',version:'0.3'})
   if(req.method!=='POST'||req.headers['content-type']!=='application/json'||req.headers['x-sva']!=='1')return send(404,{})
   let raw='',body
   try{
@@ -35,14 +35,18 @@ const server=http.createServer(async(req,res)=>{
   }catch{return send(400,{})}
   const valid=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n
   const {idea,audience,title,script,id,duration}=body
+  const {key:token,workspace,video}=body.credentials||{}
+  if(!valid(token,512)||!/^[-a-zA-Z0-9._]+$/.test(token)||!valid(workspace,120)||!/^[-a-zA-Z0-9]+$/.test(workspace))return send(400,{error:'请解锁本机 API 配置'})
+  const cloud=createCloud({key:token,workspace})
   const allowed=[10,15,30].includes(duration)
   try{
-    if(path==='/plan' && cloud.config.text && allowed && valid(idea,200)&&valid(audience,80))return send(200,await cloud.plan(idea,audience,duration))
-    if(path==='/status' && cloud.config.video && valid(id,150)&&/^[A-Za-z0-9_-]+$/.test(id))return send(200,await cloud.check(id))
-    if(path==='/render' && cloud.config.video && valid(title,64)&&allowed&&valid(script,duration*4)&&!/[<>]/.test(script)&&body.confirm===true){
-      const key=hash(JSON.stringify([script,duration])).toString('hex')
+    if(path==='/plan' && allowed && valid(idea,200)&&valid(audience,80))return send(200,await cloud.plan(idea,audience,duration))
+    if(path==='/status' && valid(id,150)&&/^[A-Za-z0-9_-]+$/.test(id))return send(200,await cloud.check(id))
+    if(path==='/render' && video===true && valid(title,64)&&allowed&&valid(script,duration*4)&&!/[<>]/.test(script)&&body.confirm===true){
+      const key=hash(JSON.stringify([token,workspace,script,duration])).toString('hex')
       if(!jobs.has(key)){
         const pending=cloud.submit(title,script,duration)
+        if(jobs.size>=500)jobs.delete(jobs.keys().next().value)
         jobs.set(key,pending)
         pending.catch(err=>{if(err.providerCode)jobs.delete(key)})
         setTimeout(()=>jobs.delete(key),86400000).unref()

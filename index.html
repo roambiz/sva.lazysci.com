@@ -1,5 +1,25 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SVA · 懒研科技</title><link rel="stylesheet" href="/style.css">
-<header><b><i>▶</i> SVA　<span>懒研科技</span></b><small id="mode">正在检查服务…</small></header>
+<header><b><i>▶</i> SVA　<span>懒研科技</span></b><small id="mode">正在检查服务…</small><button id="manage" class="light">API 设置</button></header>
+<dialog id="vault" aria-labelledby="heading">
+<button id="close" aria-label="关闭">×</button>
+<h2 id="heading">API 设置</h2>
+<form id="gate" autocomplete="off">
+<p id="explain"></p>
+<label>本机配置密码<input type="password" id="pass" autocomplete="off" required minlength="10" maxlength="128"></label>
+<label id="repeat">确认密码<input type="password" id="again" autocomplete="off"></label>
+<button id="unlock">解锁</button>
+</form>
+<form id="settings" hidden autocomplete="off">
+<p>阿里云百炼 · 北京　<a href="https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key" target="_blank" rel="noreferrer">创建密钥 ↗</a></p>
+<label>API Key<input type="password" id="secret" required autocomplete="off" maxlength="512"></label>
+<label>Workspace ID<input id="space" required autocomplete="off" maxlength="120"></label>
+<label><input type="checkbox" id="wan"> 启用 Wan 3.0 视频生成（按量计费）</label>
+<p>密钥仅加密保存在此浏览器。生成和查询时通过 HTTPS 交给本站服务器转发至百炼。15 分钟无操作自动锁定。</p>
+<button>保存并使用</button>
+</form>
+<p id="feedback" role="alert"></p>
+<button class="light" id="lock">立即锁定</button> <button id="erase">清除本机 API</button>
+</dialog>
 <main><small>STUDIO　/　01</small><h1>AI 口播工作台</h1>
 <div class="grid"><section>
 <h2>01　确定选题</h2>
@@ -19,4 +39,4 @@
 <label>阿里云任务编号<input id="task"></label>
 <button class="light" id="query" disabled>查询进度</button>
 <p id="status" role="status"></p><video controls hidden></video><a id="mp4" hidden target="_blank" rel="noreferrer">打开视频</a>　
-</aside></div><footer>草稿与最近任务仅保存在当前浏览器　·　SVA 0.2</footer></main><script src="/app.js"></script></html>
+</aside></div><footer>草稿与最近任务仅保存在当前浏览器　·　SVA 0.3</footer></main><script src="/vault.js"></script><script src="/app.js"></script></html>
