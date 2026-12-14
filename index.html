@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SVA · 懒研科技</title><link rel="stylesheet" href="/style.css">
+<header><b><i>▶</i> SVA　<span>懒研科技</span></b><small id="mode">正在检查服务…</small></header>
+<main><small>STUDIO　/　01</small><h1>数字人口播工作台</h1>
+<div class="grid"><section>
+<h2>01　确定选题</h2>
+<label>想讲什么？<textarea id="idea" maxlength="200">外贸独立站有流量，却收不到询盘</textarea></label>
+<label>讲给谁听？<input id="audience" maxlength="80" value="制造业老板和外贸负责人"></label>
+<button id="plan" disabled>生成选题和口播稿</button><p id="hint"></p>
+<hr><h2>02　编辑口播</h2>
+<label>最终选题<input id="title" maxlength="64"></label>
+<label>口播稿<textarea id="script" maxlength="500"></textarea></label><small id="count"></small>
+<label>发布简介<textarea id="description"></textarea></label>
+<button class="light" id="save">导出文案</button> <button class="light" id="cover">下载封面</button>
+</section><aside><h2>03　数字人合成</h2>
+<canvas width="1080" height="1920" aria-label="竖屏封面预览"></canvas>
+<p>封面预览　·　1080 × 1920</p>
+<button id="render" disabled>合成带字幕视频</button><p id="info"></p>
+<label>阿里云任务编号<input id="task"></label>
+<button class="light" id="query" disabled>查询进度</button>
+<p id="status" role="status"></p><video controls hidden></video><a id="mp4" hidden target="_blank" rel="noreferrer">打开视频</a>　<a id="subs" hidden target="_blank" rel="noreferrer">字幕文件</a>
+</aside></div><footer>草稿与最近任务仅保存在当前浏览器　·　SVA 0.1</footer></main><script src="/app.js"></script></html>
