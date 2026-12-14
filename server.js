@@ -34,20 +34,23 @@ const server=http.createServer(async(req,res)=>{
     body=JSON.parse(raw)||{}
   }catch{return send(400,{})}
   const valid=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n
-  const {idea,audience,title,script,id}=body
+  const {idea,audience,title,script,id,duration}=body
+  const allowed=[10,15,30].includes(duration)
   try{
-    if(path==='/plan' && cloud.config.text && valid(idea,200)&&valid(audience,80))return send(200,await cloud.plan(idea,audience))
-    if(path==='/status' && cloud.config.video && valid(id,150))return send(200,await cloud.check(id))
-    if(path==='/render' && cloud.config.video && valid(title,64)&&valid(script,500)&&!/[<>]/.test(script)&&body.confirm===true){
-      const key=hash(JSON.stringify([title,script])).toString('hex')
+    if(path==='/plan' && cloud.config.text && allowed && valid(idea,200)&&valid(audience,80))return send(200,await cloud.plan(idea,audience,duration))
+    if(path==='/status' && cloud.config.video && valid(id,150)&&/^[A-Za-z0-9_-]+$/.test(id))return send(200,await cloud.check(id))
+    if(path==='/render' && cloud.config.video && valid(title,64)&&allowed&&valid(script,duration*4)&&!/[<>]/.test(script)&&body.confirm===true){
+      const key=hash(JSON.stringify([script,duration])).toString('hex')
       if(!jobs.has(key)){
-        jobs.set(key,cloud.submit(title,script))
+        const pending=cloud.submit(title,script,duration)
+        jobs.set(key,pending)
+        pending.catch(err=>{if(err.providerCode)jobs.delete(key)})
         setTimeout(()=>jobs.delete(key),86400000).unref()
       }
       return send(200,await jobs.get(key))
     }
     send(400,{error:'请检查输入、API 配置及合成确认状态，口播只支持纯文本。'})
-  }catch{send(502,{error:path==='/render'?'提交结果未知，请先到阿里云核对任务，避免重复收费。':'云端请求失败，请检查权限、地域、额度或任务编号。'})}
+  }catch(err){send(502,{error:err.providerCode?'百炼返回 '+err.providerCode+'，请检查模型权限、空间及余额。':path==='/render'?'提交结果未知，请先到阿里云核对任务，避免重复收费。':'云端请求失败，请检查权限、地域、额度或任务编号。'})}
 })
 if(require.main===module) server.listen(Number(process.env.PORT||3000),'0.0.0.0')
 module.exports=server
