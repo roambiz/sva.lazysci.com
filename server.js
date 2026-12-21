@@ -14,12 +14,14 @@ const server=http.createServer(async(req,res)=>{
     res.writeHead(status,{'Content-Type':'application/json'})
     res.end(JSON.stringify(data))
   }
+  if(process.env.SVA_LOCAL && req.headers.host!=='127.0.0.1:'+(process.env.PORT||3000))return send(403,{})
   const path=req.url.split('?')[0]
   if(path==='/health') return send(200,{ok:true})
   if(password && !crypto.timingSafeEqual(hash(req.headers.authorization||''),hash('Basic '+Buffer.from('sva:'+password).toString('base64')))){
     res.setHeader('WWW-Authenticate','Basic realm="SVA"')
     return send(401,{error:'需要登录'})
   }
+  if(path==='/film'||path.startsWith('/film/'))return require('./film/api')(req,res,path)
   if(req.method==='GET' && Object.hasOwn(assets,path)){
     const [file,type]=assets[path]
     res.writeHead(200,{'Content-Type':type+'; charset=utf-8'})
@@ -56,5 +58,6 @@ const server=http.createServer(async(req,res)=>{
     send(400,{error:'请检查输入、API 配置及合成确认状态，口播只支持纯文本。'})
   }catch(err){send(502,{error:err.providerCode?'百炼返回 '+err.providerCode+'，请检查模型权限、空间及余额。':path==='/render'?'提交结果未知，请先到阿里云核对任务，避免重复收费。':'云端请求失败，请检查权限、地域、额度或任务编号。'})}
 })
-if(require.main===module) server.listen(Number(process.env.PORT||3000),'0.0.0.0')
+if(require.main===module) server.listen(Number(process.env.PORT||3000),process.env.SVA_LOCAL?'127.0.0.1':'0.0.0.0')
 module.exports=server
+
