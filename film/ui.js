@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id)
 let ticket=localStorage.getItem('ep01-ticket'),timer
 async function call(action,extra={}){
  const r=await fetch('/film/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-SVA':'1'},body:JSON.stringify({ticket,...extra})})
- if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'访问失败，请检查服务')
+ if(!r.ok)throw Object.assign(Error((await r.json().catch(()=>({}))).error||'访问失败，请检查服务'),{invalid:r.status===400})
  return r
 }
 async function sync(action='status'){
@@ -12,7 +12,8 @@ async function sync(action='status'){
   const extra=action==='start'?{key:$('key').value.trim(),recover:$('recover').value.trim()}:{}
   const data=await (await call(action,extra)).json()
   ticket=data.ticket;localStorage.setItem('ep01-ticket',ticket)
-  $('key').value='';$('error').textContent=''
+  if(action==='start'&&$('key').value.trim()===extra.key){$('key').value='';$('hint').textContent=''}
+  $('error').textContent=''
   $('status').textContent=data.stopping?'将在本镜完成后暂停':data.msg
   $('task').textContent=data.id?'任务编号 '+data.id:''
   $('count').textContent=data.count+' / 18'
@@ -28,7 +29,7 @@ async function sync(action='status'){
   })
   if(data.running)timer=setTimeout(()=>sync(),4000)
  }catch(e){
-  $('error').textContent=e.message+'。若已提交，请勿更换密钥重复生成。'
+  $('error').textContent=e.invalid?e.message:e.message+'。若已提交，请勿更换密钥重复生成。'
   if(action==='status'&&ticket)timer=setTimeout(()=>sync(),10000)
   else $('go').disabled=false
  }
@@ -52,3 +53,8 @@ fetch('/film/shots').then(r=>r.json()).then(shots=>{
  if(ticket)sync()
  else $('go').disabled=false
 }).catch(()=>$('error').textContent='分镜加载失败，请刷新页面')
+$('key').addEventListener('input',()=>{
+ const k=$('key').value.trim().replace(/^Bearer\s+/i,'').trim()
+ $('error').textContent=''
+ $('hint').textContent=!k?'':!k.startsWith('sk-sp-')?'请使用 sk-sp- 开头的 Token Plan 专属 Key。':/^sk-sp-[a-zA-Z0-9_.-]{6,1024}$/.test(k)?'格式通过，尚未向百炼验证。':'请检查空格、引号、脱敏星号或内容是否完整。'
+})

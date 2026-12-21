@@ -104,7 +104,10 @@ module.exports=async function api(req,res,url){
   for await(const chunk of req){raw+=chunk;if(raw.length>2048)return json({},413)}
   let {key,ticket,recover}=JSON.parse(raw)
   if(url==='/film/start'){
-   if(typeof key!=='string'||!/^sk-sp-[a-zA-Z0-9_-]{6,512}$/.test(key))return json({error:'请填写 Token Plan 专属 Key'},400)
+   key=typeof key==='string'?key.trim().replace(/^Bearer\s+/i,'').trim():''
+   if(!key)return json({error:'输入框为空，请粘贴完整的 Token Plan Key。本次未提交。'},400)
+   if(!key.startsWith('sk-sp-'))return json({error:'请使用 sk-sp- 开头的 Token Plan 专属 Key。本次未提交。'},400)
+   if(!/^sk-sp-[a-zA-Z0-9_.-]{6,1024}$/.test(key))return json({error:'请检查是否复制了引号、空格或脱敏星号。本次未提交。'},400)
    ticket=crypto.createHash('sha256').update('sva-ep01-v1:'+key).digest('hex')
   }
   if(typeof ticket!=='string'||!/^[a-f0-9]{64}$/.test(ticket))return json({},403)

@@ -1,5 +1,6 @@
-# LazySci SVA 0.4
+# LazySci SVA 0.5
 
+v0.5 支持含英文句点的 Token Plan Key，输入时只在浏览器检查格式，点击开始后才提交。
 [短剧工作台](https://sva.lazysci.com/film) · [口播工作台](https://sva.lazysci.com/)
 
 ## 小挖掘机篇 EP01

@@ -29,10 +29,17 @@ test('mock provider: duplicate, ambiguous submission, recovery, render and downl
   if(count===2)throw Error('lost response')
   return Response.json({output:{task_id:'task-'+count}})
  }
- const key='sk-sp-local-test-only'
+ const key='sk-sp-test.only.mock-key_123'
  const call=(action,b)=>real(origin+'/film/'+action,{method:'POST',headers:{origin,'Content-Type':'application/json','X-SVA':'1'},body:JSON.stringify(b)})
  const start=async recover=>(await call('start',{key,recover})).json()
+ for(const invalid of ['', 'sk-wrong-type','sk-sp-******','sk-sp-test bad']){
+  const response=await call('start',{key:invalid})
+  assert.equal(response.status,400)
+  assert.match((await response.json()).error,/未提交/)
+ }
+ assert.equal(count,0)
  const {ticket}=await start()
+ assert.equal((await (await call('start',{key:' Bearer '+key+' '})).json()).ticket,ticket)
  await start()
  async function wait(){
   for(let i=0;i<1500;i++){

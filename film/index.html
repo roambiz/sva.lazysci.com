@@ -2,12 +2,12 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#101213;color:#f5f4ef;font:15px/1.65 system-ui,"Microsoft YaHei";max-width:1150px;padding:0 4vw 60px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #343638}b,em{color:#ffcd66;font-style:normal;letter-spacing:2px}a{color:#ddd;text-decoration:none}main{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;margin:40px 0}h1{font-size:clamp(28px,3vw,46px);line-height:1.24;margin:15px 0}p,small{color:#b7babd}figure{margin:0;position:relative}figure img{width:100%;display:block;border-radius:16px}figcaption{position:absolute;bottom:14px;left:16px;background:#111c;border-radius:20px;padding:4px 14px}button,input{font:inherit;border:0;border-radius:9px;padding:12px 16px}input{background:#1e2225;border:1px solid #464a4d;color:white;width:100%;margin:8px 0}button{background:#ffce68;color:#181713;cursor:pointer;font-weight:bold}button:disabled{opacity:.48;cursor:default}#go{width:100%;margin:6px 0}#pause,#srt{background:#313638;color:white}section{background:#1b1e20;padding:20px;border-radius:14px}progress{width:100%;accent-color:#ffce68;height:9px}#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}article{color:#ccc;font-size:13px}article img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;border-radius:7px;margin-bottom:6px}article.live img{outline:2px solid #ffce68}article.done{color:#8ee4bc}#error{color:#ffae98}#task{overflow-wrap:anywhere}@media(max-width:800px){main{display:flex;flex-direction:column;gap:22px;align-items:stretch;margin:24px 0}figure img{max-height:270px;object-fit:cover}#grid{grid-template-columns:repeat(3,1fr)}}
 </style>
-<header><b>SVA　/　短剧工作台</b><a href="/">返回口播工作台 ↗</a></header>
+<header><b>SVA　/　短剧工作台 v0.5</b><a href="/">返回口播工作台 ↗</a></header>
 <main><figure><img src="/film/refs/08.jpg" alt="陈老板和外星人在英国采购商身后"><figcaption>EP 01　·　分镜参考</figcaption></figure>
 <div><em>决计营销　/　小挖掘机篇</em><h1>国外客户到底是怎么<br>找到中国工厂的？</h1>
 <p>18 镜　·　16:9　·　720P　·　成片约 2 分 03 秒</p>
 <label>阿里云百炼 Token Plan API Key<input type="password" id="key" placeholder="sk-sp-…" autocomplete="off"></label>
-<input hidden id="recover" placeholder="原任务编号，确认未提交时填 RETRY">
+<small id="hint" role="status"></small><input hidden id="recover" placeholder="原任务编号，确认未提交时填 RETRY">
 <button id="go" disabled>开始生成全片</button>
 <small>将依次提交 18 镜，共 122 秒，消耗套餐额度。密钥经本服务转发至百炼，仅在运行期间使用。字幕按剧本估时。</small></div></main>
 <section><nav><strong id="status" role="status">准备就绪</strong><span id="count">0 / 18</span></nav><progress max="18" value="0"></progress><small id="task"></small><div id="error" role="alert"></div>
